@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=JDownloader 2
+GenericName=Download Manager
+Comment=Download manager for many one-click hosters
+Exec=jdownloader2 %u
+Icon=jdownloader2
+Terminal=false
+Categories=Network;FileTransfer;Java;
+Keywords=download;downloader;link;hoster;premium;
+StartupNotify=true
+StartupWMClass=org-jdownloader-update-launcher-JDLauncher
