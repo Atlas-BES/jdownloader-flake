@@ -28,11 +28,18 @@ curl --fail --silent --show-error --location \
   --retry 3 --retry-delay 2 --retry-all-errors \
   --connect-timeout 20 --output "$tmpdir/JDownloader.jar" "$URL"
 
-# Build date: the newest timestamp among the jar's zip entries.
+# Build date: the newest timestamp among the jar's zip entries. Use zipinfo's
+# sortable "-T" format (YYYYMMDD.HHMMSS): `unzip -l` is not portable because
+# Debian/Ubuntu patch it to print ISO dates while upstream Info-ZIP uses
+# MM-DD-YYYY.
 version=$(
-  LC_ALL=C unzip -l "$tmpdir/JDownloader.jar" |
-    awk 'match($2, /^[0-9][0-9]-[0-9][0-9]-[0-9][0-9][0-9][0-9]$/) {
-           split($2, d, "-"); print d[3] "-" d[1] "-" d[2]
+  LC_ALL=C unzip -Z -T "$tmpdir/JDownloader.jar" |
+    awk '{
+           for (i = 1; i <= NF; i++)
+             if ($i ~ /^[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]\.[0-9][0-9][0-9][0-9][0-9][0-9]$/) {
+               print substr($i, 1, 4) "-" substr($i, 5, 2) "-" substr($i, 7, 2)
+               break
+             }
          }' |
     sort |
     tail -n 1
